@@ -1,91 +1,94 @@
-# Week 2 — Visual Perception Assignment
+# Assignment 2 Visual Perception, Cognitive Load & Channel Effectiveness
+**Student Name:** Muhammad Junaid  
+**Degree:** Bachelor of Science in Artificial Intelligence (BSAI - 7th Semester)  
+**Institution / Base:** Lahore, Pakistan  
 
-This submission contains all five Week 2 tasks, the required datasets/stimuli, executed notebooks with static outputs, 300-DPI exports, and a pre-submission validator.
+---
 
-## Important integrity requirement
-Tasks 1, 2, 4 and the reader test in Task 5 require a **real person**. The delivered copy intentionally leaves those measurements blank. Do not submit invented reaction times, group counts, ratio estimates, or a fabricated reader sentence. The course brief explicitly gives invented/implausible human results zero credit.
-
-## Folder structure
-
+## Repository Structure
 ```text
-week2_full_marks_submission/
+Assignment2_Task1_5__BSAI_7B_109_M_Junaid/
+│
+├── data/
+│   ├── car_crashes.csv
+│   ├── channel_results.csv
+│   ├── channel_trials.csv
+│   ├── gapminder.csv
+│   ├── gestalt_results.csv
+│   ├── iris.csv
+│   ├── participant.txt
+│   ├── search_results.csv
+│   └── stimuli_search.csv
+│
+├── exports/
+│   ├── task1_response_time_slopes.png
+│   ├── task1_three_conditions.png
+│   ├── task2_connection_fight.png
+│   ├── task2_proximity_tips.png
+│   ├── task2_six_gestalt_panels.png
+│   ├── task3_bad_overloaded.png
+│   ├── task3_chunked.png
+│   ├── task3_five_step_declutter.png
+│   ├── task3_overstripped.png
+│   ├── task3_tips_reference_line.png
+│   └── task4_five_channels.png
+│
 ├── task1.ipynb
 ├── task2.ipynb
 ├── task3.ipynb
-├── task4.ipynb
-├── task5.ipynb
-├── perception_redesign.png
-├── data/
-│   ├── stimuli_search.csv
-│   ├── stimuli_gestalt.csv
-│   ├── channel_trials.csv
-│   ├── car_crashes.csv
-│   ├── tips.csv
-│   ├── iris.csv
-│   ├── gapminder.csv
-│   ├── search_results.csv          # fill by Task 1 experiment
-│   ├── gestalt_results.csv         # fill by Task 2 experiment
-│   ├── task2_connection.txt        # fill by Task 2 connection comparison
-│   ├── participant.txt             # real reader's first name or role
-│   └── reader_sentence.txt         # verbatim Task 5 sentence
-├── exports/
-├── finalize_submission.py
-├── validate_submission.py
-├── HUMAN_EXPERIMENTS.md
-├── SELF_EVALUATION.md
-└── requirements.txt
-```
+└── task4.ipynb
+Task Summary
 
-## First run
+Task 1 — Visual Search
+Tests colour, shape, and conjunction search across increasing set sizes. Real-reader response times are analysed using response-time slopes.
 
-```bash
-pip install -r requirements.txt
-jupyter notebook
-```
+Task 2 — Gestalt Principles
+Demonstrates proximity, similarity, enclosure, continuity, closure, and connection, including real-reader grouping observations and a controlled connection-versus-other-cues comparison.
 
-The notebooks already contain static outputs. Run them from top to bottom after entering real-reader data.
+Task 3 — Cognitive Load and Data-Ink
+Starts from a deliberately overloaded chart, classifies cognitive load, progressively removes extraneous visual elements, applies working-memory chunking, demonstrates over-stripping, and shows how useful additional ink can reduce cognitive effort.
 
-## Real-reader completion workflow
+Task 4 — Channel Effectiveness
+Tests position, length, angle, area, and colour lightness using 30 real-reader ratio-estimation trials. Observed mean absolute errors are compared descriptively with the established perceptual-channel ranking.
 
-1. Put a non-sensitive label such as `a classmate`, `my brother`, or a first name in `data/participant.txt`.
-2. In `task1.ipynb`, set `RUN_EXPERIMENT = True` and run the experiment once. It writes `data/search_results.csv`.
-3. In `task2.ipynb`, set `RUN_GESTALT_EXPERIMENT = True`; then set `RUN_CONNECTION_FIGHT = True`. These write `data/gestalt_results.csv` and `data/task2_connection.txt`.
-4. In `task4.ipynb`, set `RUN_EXPERIMENT = True`. It writes `data/channel_results.csv`.
-5. Show only `perception_redesign.png` to someone who has not seen the data. Put their one-sentence interpretation **verbatim** in `data/reader_sentence.txt`.
-6. Run:
+Task 5 — Perception Redesign Capstone
+Redesigns a 142-country Gapminder spaghetti chart around one Pakistan-versus-world message. The final design uses one pop-out series, grey context, Gestalt continuity, common-scale position, explicit sample information, and a real-reader comprehension test.
 
-```bash
-python finalize_submission.py
-python validate_submission.py
-```
+Reproducibility and Setup
 
-The finalizer inserts the measured numbers into markdown, re-executes all notebooks, and regenerates required outputs. The validator refuses to report a clean submission while human evidence is missing.
+The notebooks use relative paths and expect datasets to remain inside the data/ directory.
 
-## Week 1 feedback addressed
+Required Python packages are:
 
-- **All five tasks attempted**, not only the minimum.
-- **Analysis is quantified** rather than just saying a chart is “messy” or has “too many lines.”
-- Every important chart includes the perceptual reason: preattentive attribute, Gestalt principle, cognitive load, channel choice, or data-ink trade-off.
-- `README.md` is included.
-- A Git checklist is included below so the commit author is not left as `Your Name`.
+numpy
+pandas
+matplotlib
+IPython
 
-## Git hygiene before pushing
+Open the assignment directory as the working directory before running the notebooks.
 
-Use your actual identity, not a placeholder:
+For final submission, each notebook should be executed from top to bottom with no errors and saved with its outputs visible.
 
-```bash
-git config user.name "YOUR ACTUAL NAME"
-git config user.email "YOUR ACTUAL EMAIL"
-git config --get user.name
-git config --get user.email
-```
+Human Experiments
 
-Then verify the notebooks contain outputs and commit all five tasks plus the data/results files that your instructor expects.
+Tasks 1, 2, and 4 contain real-reader experimental measurements. Task 5 contains a real-reader one-sentence interpretation of the redesigned chart.
 
-## Task 1 brief inconsistency
+The notebooks report observed results as collected, including results that disagree with expected perceptual theory. Because these experiments use only one reader and small samples, they are interpreted descriptively rather than as population-level statistical evidence.
 
-The brief says “18 trials” but also asks for one target-present and one target-absent trial in every condition × set-size cell. With 3 conditions and 5 set sizes, full coverage is `3 × 5 × 2 = 30` trials. This solution uses 30 and documents the reason in Task 1 instead of silently dropping two set sizes.
+Required Export
 
-## Data sources
+The Task 5 capstone figure is saved as:
 
-The public datasets mirror the course source files: Seaborn `tips`, `iris`, and `car_crashes`, plus the Gapminder five-year panel. Perception stimuli are generated with the course seed `42`; the seed is not changed.
+exports/perception_redesign.png
+
+at 300 DPI using bbox_inches="tight".
+
+Task 3 also includes its required deliberately overloaded BAD EXAMPLE export.
+
+Notes
+
+The Task 1 brief contains a numerical inconsistency: it mentions 18 trials while also requiring target-present and target-absent trials for every combination of 3 conditions and 5 set sizes. Full coverage requires:
+
+3 conditions × 5 set sizes × 2 target states = 30 trials
+
+The notebook therefore uses 30 trials and documents this decision explicitly.

@@ -1,0 +1,7 @@
+panel,true_groups,perceived_groups,match
+proximity,4,2,False
+similarity,4,4,True
+enclosure,4,4,True
+continuity,2,2,True
+closure,2,2,True
+connection,24,14,False

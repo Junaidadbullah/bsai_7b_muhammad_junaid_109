@@ -1,0 +1,6 @@
+chart,subject,ink_dimension,data_effect,graphic_effect,lie_factor,verdict
+A,Corporate tax rate,1,0.06666666666666667,5.0,75.0,EXAGGERATES
+B,Federal health budget (Rs bn),2,0.5,1.25,2.5,EXAGGERATES
+C,Export earnings ($ bn),1,0.2,0.19999999999999996,0.9999999999999998,HONEST
+D,Air-pollution index,1,0.5,0.125,0.25,UNDERSTATES
+E,City population (millions),2,3.0,15.0,5.0,EXAGGERATES

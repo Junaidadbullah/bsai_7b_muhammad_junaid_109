@@ -1,0 +1,9 @@
+palette,simulation,slot_a,slot_b,delta_E,verdict
+tab10,normal,2,4,18.6,clear
+tab10,deutan,3,4,4.06,FAILS — same colour
+tab10,protan,2,3,0.68,FAILS — same colour
+tab10,tritan,1,3,6.72,needs a second channel
+course,normal,2,4,16.42,clear
+course,deutan,3,4,7.55,needs a second channel
+course,protan,1,4,9.49,ok
+course,tritan,1,3,8.37,ok

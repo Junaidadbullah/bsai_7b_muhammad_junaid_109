@@ -297,8 +297,7 @@ sns.boxplot(
     }
 )
 
-# Avoid symlog negative-axis conventions.
-# Preserve zero values using a linear axis when needed.
+# Keep zero-day stays on the axis while clipping only the extreme tail.
 
 valid_los = df["los_days"].dropna()
 
@@ -307,14 +306,20 @@ assert (valid_los >= 0).all(), (
     "Unexpected negative length-of-stay values."
 )
 
-if (valid_los > 0).all():
-    b.set_yscale("log")
-    los_scale = "logarithmic"
-    los_label = "Length of stay (days; log scale)"
-else:
-    b.set_yscale("linear")
-    los_scale = "linear"
-    los_label = "Length of stay (days)"
+los_scale = "linear, display capped at 40 days"
+los_label = "Length of stay (days; 0–40 displayed, tail annotated)"
+b.set_ylim(0, 40)
+b.axhline(40, color="#666666", linewidth=0.8, linestyle="--")
+b.text(
+    .98, .96,
+    f"Display cap = 40 days\n{int((valid_los == 0).sum())} zero-day stays; "
+    f"max = {valid_los.max():.0f} days",
+    transform=b.transAxes,
+    ha="right",
+    va="top",
+    fontsize=8,
+    bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none"}
+)
 
 b.set(
     xlabel="Ward",

@@ -42,7 +42,10 @@ fig,ax=plt.subplots(figsize=(8,3));ax.plot(by.index,by.values,label='All reporti
 d=pd.read_csv(ROOT/'data/case04_quartet_depts.csv');
 def stat_table(data,group,x,y):
  return pd.DataFrame({k:dict(n=len(g),mean_x=g[x].mean(),mean_y=g[y].mean(),sd_x=g[x].std(),sd_y=g[y].std(),r=g[x].corr(g[y]),slope=np.polyfit(g[x],g[y],1)[0]) for k,g in data.groupby(group)}).round(3)
-print(stat_table(d,'department','study_hours_per_week','final_score_out_of_20').to_string())
+quartet=stat_table(d,'department','study_hours_per_week','final_score_out_of_20')
+quartet.loc['rss']=d.groupby('department').apply(lambda g: np.sum((g.final_score_out_of_20-np.polyval(np.polyfit(g.study_hours_per_week,g.final_score_out_of_20,1),g.study_hours_per_week))**2),include_groups=False).round(3).reindex(quartet.columns)
+print(quartet.to_string())
+print('Case 4 diagnostic: RSS by department is nearly identical:', quartet.loc['rss'].to_dict())
 fig,ax=plt.subplots(figsize=(8,2));ax.axis('off');tab=stat_table(d,'department','study_hours_per_week','final_score_out_of_20');ax.table(cellText=tab.values,rowLabels=tab.index,colLabels=tab.columns,loc='center');ax.set_title('Identical summary statistics hide unlike point clouds');fig.tight_layout();fig.savefig(OUT/'A04_published.png',dpi=180);plt.show()
 fig,axes=plt.subplots(2,2,figsize=(9,7),sharex=True,sharey=True)
 for a,(name,g) in zip(axes.flat,d.groupby('department')):
@@ -51,7 +54,10 @@ fig.supxlabel('Study hours per week');fig.supylabel('Final score / 20');fig.supt
 
 
 # --- CELL ---
-d=pd.read_csv(ROOT/'data/case05_same_stats_shapes.csv');tab=stat_table(d,'shape_name','hours_on_platform','assessment_score');print(tab.to_string())
+d=pd.read_csv(ROOT/'data/case05_same_stats_shapes.csv');tab=stat_table(d,'shape_name','hours_on_platform','assessment_score')
+tab.loc['max_abs_resid']=d.groupby('shape_name').apply(lambda g: np.max(np.abs(g.assessment_score-np.polyval(np.polyfit(g.hours_on_platform,g.assessment_score,1),g.hours_on_platform))),include_groups=False).round(3).reindex(tab.columns)
+print(tab.to_string())
+print('Case 5 diagnostic: maximum absolute residual by shape:', tab.loc['max_abs_resid'].to_dict())
 fig,ax=plt.subplots(figsize=(9,2.5));ax.axis('off');ax.table(cellText=tab.values,rowLabels=tab.index,colLabels=tab.columns,loc='center');ax.set_title('Matching moments do not determine the joint distribution');fig.tight_layout();fig.savefig(OUT/'A05_published.png',dpi=180);plt.show()
 fig,axes=plt.subplots(1,5,figsize=(17,3.8),sharex=True,sharey=True)
 for a,(k,g) in zip(axes,d.groupby('shape_name')):a.scatter(g.hours_on_platform,g.assessment_score,s=9,alpha=.7);a.set_title(k);a.set_xlabel('Hours')

@@ -1,5 +1,9 @@
 # Data Visualization Assignment
 
+**Student:** Muhammad Junaid
+**Program:** BSAI 7B
+**Roll No.:** 109
+
 This repository contains the complete solution for all five **Data Visualization tasks**. Each task is completed in a separate Jupyter Notebook using the provided dataset.
 
 The notebooks include data preparation, visualizations, chart-choice justifications, and written interpretations based on the assignment requirements.

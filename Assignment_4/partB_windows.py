@@ -1,0 +1,63 @@
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from statsmodels.tsa.seasonal import seasonal_decompose
+from tslib import audit_index, lag_at_turn, reindex_full, window_report
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+
+
+def clean_sessions():
+    d = pd.read_csv(DATA / "sessions_hourly.csv")
+    d["ts"] = d.ts.map(
+        lambda value: pd.to_datetime(
+            value, dayfirst="/" in value, format="%d/%m/%Y %H:%M" if "/" in value else "%Y-%m-%d %H:%M:%S"
+        )
+    )
+    d = d.drop_duplicates("ts").set_index("ts").sort_index()
+    d = d[d.sessions.ge(0)]
+    daily = d.sessions.resample("D").sum(min_count=1)
+    return d, reindex_full(daily, "D")
+
+
+def main():
+    hourly, daily = clean_sessions()
+    print("INDEX AUDIT", audit_index(hourly, "h"))
+    print("WINDOW REPORT")
+    print(window_report(daily.dropna(), (7, 28, 91)).to_string(index=False))
+    print("WINDOW DECISION: use 7 days because it removes the weekly cycle; 28 and 91 days remove longer structure and lose more edge periods.")
+    spike = daily.loc["2024-11-29"]
+    print("BLACK FRIDAY RAW:", spike)
+    centred = daily.rolling(14, center=True).mean()
+    median = daily.rolling(14, center=True).median()
+    ewma = daily.ewm(span=14, adjust=False).mean()
+    print("BLACK FRIDAY SMOOTHERS:", {"mean": centred.loc["2024-11-29"], "median": median.loc["2024-11-29"], "ewma": ewma.loc["2024-11-29"]})
+    print("SMOOTHER DECISION: use the centred median for a quarterly report because it resists the Black Friday spike; use a trailing EWMA for live monitoring because it updates without future observations.")
+    decomp = seasonal_decompose(daily.dropna(), model="additive", period=7)
+    print("WEEKLY SEASONAL AMPLITUDE:", decomp.seasonal.max() - decomp.seasonal.min())
+    print("LARGEST WEEKLY RESIDUAL:", decomp.resid.abs().idxmax())
+    try:
+        annual = seasonal_decompose(daily.dropna(), model="additive", period=365)
+        annual_note = "long-cycle structure moves into seasonal; residual is reserved for unexplained departures."
+    except ValueError as exc:
+        annual_note = f"365-day decomposition is not identifiable from {daily.dropna().size} observed days: {exc}"
+    print("ANNUAL DECOMPOSITION:", annual_note)
+    print("TRAILING LAG:", lag_at_turn(daily.dropna(), 31))
+    print("LIVE DASHBOARD DECISION: show the trailing mean, label it '31-day trailing mean', and do not use a centred window that requires future data.")
+    rises = falls = 0
+    month_starts = daily.dropna().index.to_period("M").drop_duplicates()[:12].to_timestamp()
+    for start_date in month_starts:
+        for window in (7, 14, 28, 56, 91):
+            s = daily.loc[start_date:].iloc[:window].dropna()
+            if len(s) < 3:
+                continue
+            slope = np.polyfit(np.arange(len(s)), s.to_numpy(), 1)[0]
+            rises += slope > 0
+            falls += slope < 0
+    print("WINDOW SENSITIVITY:", {"rising": int(rises), "falling": int(falls)})
+    print("LIE FACTOR NOTE: a cherry-picked window has no neutral full-series effect denominator; report the sensitivity table instead.")
+
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+import matplotlib.dates as mdates
 import numpy as np
 import pandas as pd
 
@@ -34,7 +35,10 @@ def main():
     honest = d.assign(date=pd.to_datetime(d.month)).sort_values("date")
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.plot(honest.date, honest.orders, marker="o")
-    ax.set(title="Orders by calendar month", xlabel="Month", ylabel="Orders")
+    ax.set(title="Orders increase across the complete calendar series", xlabel="Month", ylabel="Orders")
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+    fig.autofmt_xdate()
     save(fig, "A01_honest.png")
     diagnoses.append(diagnose(1, "Orders have a repeating annual cycle.",
         "The 24 rows are too few.",         "The month strings are lexicographically sorted, so YYYY-M is not ordered by calendar month when months are not zero-padded; the wrong series has 24 points and drops of 958 and 978 at the false boundaries.",
@@ -53,6 +57,8 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.plot(full.index, full.sales_pkr_k, marker="o")
     ax.set(title="Sales on trading days; unrecorded days remain gaps", xlabel="Date", ylabel="Sales (PKR thousands)")
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     save(fig, "A02_honest.png")
     diagnoses.append(diagnose(2, "Sales grew steadily across the quarter.",
         "The trend line proves a real daily increase.", "The chart uses row number, so 21 unrecorded calendar days disappear and equal x distances do not represent equal elapsed time.",
@@ -69,6 +75,9 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.plot(honest.index, honest)
     ax.set(title="Mean concurrent users remain comparable across days", ylabel="Concurrent users (daily mean)")
+    ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=1))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    fig.autofmt_xdate()
     save(fig, "A03_honest.png")
     diagnoses.append(diagnose(3, "Peak load rose 43% overnight.",
         "The July traffic really was higher.", "Concurrent users is a level: summing it over hours creates a quantity proportional to hours observed, not a daily load level.",
@@ -123,6 +132,8 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.bar(full.index, full.values, width=20)
     ax.set(title="Complete months show October is partial", ylabel="Orders (complete monthly sum)")
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     save(fig, "A06_honest.png")
     diagnoses.append(diagnose(6, "Orders collapsed in October.",
         "October is simply a low month.", "October is an incomplete final period: its total is based on fewer observed days than September.",
@@ -153,14 +164,14 @@ def main():
     ax.pie(shares, labels=shares.index)
     ax.set_title("Paid search appears to drive 43% of customers")
     save(fig, "A08_wrong.png")
-    exclusive = d.assign(channel=d[flags].idxmax(axis=1)).groupby("channel").size().div(len(d)).mul(100)
+    incidence = d[flags].mean().mul(100).sort_values()
     fig, ax = plt.subplots(figsize=(6, 3))
-    ax.barh(exclusive.sort_values().index, exclusive.sort_values())
-    ax.set(title="Exclusive first-touch shares are a different question", xlabel="Customers (%)")
+    ax.barh(incidence.index, incidence)
+    ax.set(title="Overlapping channel incidence exceeds 100% in total", xlabel="Customers touched (%)")
     save(fig, "A08_honest.png")
     diagnoses.append(diagnose(8, "Paid search drives 43% of customers.",
         "The pie has too many slices.", "Touch flags are non-exclusive: customers can have multiple True channels, so the four shares sum above 100%.",
-        "Use a bar chart for overlapping attribution, or define an exclusive attribution rule first; the four shares sum to more than 100% because customers can have multiple touches."))
+        "Use a bar chart for overlapping attribution, or obtain event-order data before claiming first-touch attribution; the four shares sum to more than 100% because customers can have multiple touches."))
 
     d = pd.read_csv(DATA / "case09_premium_share.csv")
     d["share"] = d.premium_revenue_pkr_m / d.total_revenue_pkr_m * 100

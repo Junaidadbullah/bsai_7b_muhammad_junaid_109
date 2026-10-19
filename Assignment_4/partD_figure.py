@@ -17,17 +17,23 @@ def main():
         )
     )
     raw_device_variants = int(raw.device.nunique())
+    raw_device_variants = int(raw.device.nunique())
     raw["device"] = raw.device.str.strip().str.lower()
-    negative_sessions = int(raw.sessions.lt(0).sum())
     raw["sessions"] = raw.sessions.where(raw.sessions.ge(0))
     before = len(raw)
     duplicate_count = int(raw.ts.duplicated().sum())
     d = raw.drop_duplicates("ts").dropna(subset=["ts"]).set_index("ts").sort_index()
+    negative_sessions = int(d.sessions.isna().sum())
     hourly_audit = audit_index(d, "h")
     final_month = d.index.max().to_period("M")
     final_month_days = int(d.index[d.index.to_period("M") == final_month].normalize().nunique())
     daily = d.sessions.resample("D").sum(min_count=1)
-    complete_daily = daily.reindex(pd.date_range(daily.index.min(), daily.index.max(), freq="D"))
+    valid_hours = d.sessions.notna().resample("D").sum()
+    incomplete_days = int((valid_hours.ne(24)).sum())
+    no_valid_days = int(valid_hours.eq(0).sum())
+    complete_daily = daily.where(valid_hours.eq(24)).reindex(
+        pd.date_range(daily.index.min(), daily.index.max(), freq="D")
+    )
     cat = pd.read_csv(DATA / "revenue_catalogue.csv")
     duplicate_sku_count = int(cat.sku.duplicated().sum())
     cat = cat.drop_duplicates("sku", keep="first")
@@ -42,12 +48,13 @@ def main():
           "NEGATIVE CATALOGUE ROWS:", negative_count)
     print("HOURLY AUDIT:", hourly_audit)
     print("OTHER:", other_note)
+    print("INCOMPLETE DAYS:", incomplete_days, "NO-VALID-HOUR DAYS:", no_valid_days)
     print("PARTIAL TAIL:", final_month, f"{final_month_days} observed days; final month is retained and labelled")
     fig, axes = plt.subplots(2, 2, figsize=(15, 10))
     a, b, c, e = axes.flat
-    a.plot(complete_daily.index, complete_daily, color="#b8b8b8", lw=.7, label="Raw daily sum")
-    a.plot(complete_daily.rolling(7, min_periods=4).mean(), color="#0072B2", lw=2, label="7-day rolling mean")
-    a.set(title="Weekly rhythm smoothed with a 7-day mean", xlabel="Date", ylabel="Sessions per day (sum)")
+    a.plot(complete_daily.index, complete_daily, color="#b8b8b8", lw=.7, label="Complete-day raw sum")
+    a.plot(complete_daily.rolling(7, min_periods=7).mean(), color="#0072B2", lw=2, label="7-day mean of complete days")
+    a.set(title="Weekly rhythm smoothed with a 7-day mean", xlabel="Date", ylabel="Sessions per complete day (sum)")
     a.legend()
     heat = d.assign(day=d.index.day_name(), hour=d.index.hour).pivot_table(index="day", columns="hour", values="sessions", aggfunc="mean")
     heat = heat.reindex(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
@@ -65,10 +72,13 @@ def main():
     colors = [parent_colors[parent_lookup.get(x, "Other")] for x in sub_plot.subcategory]
     treemap(c, sub_plot.net_revenue_pkr_m, labels=list(sub_plot.subcategory), values=list(sub_plot.net_revenue_pkr_m), colors=colors)
     c.set_title("Treemap shows where catalogue revenue mass sits")
-    c.text(
-        0.02, 0.02,
-        f"Negative net rows excluded from area: {negative_count} ({negative_value:,.1f} PKR m)",
-        transform=c.transAxes, color="#9C0006", fontsize=8
+    c.legend(
+        handles=[
+            plt.Rectangle((0, 0), 1, 1, color=colour, label=parent)
+            for parent, colour in parent_colors.items()
+        ],
+        title="Parent category", loc="lower left", bbox_to_anchor=(0, -0.02),
+        fontsize=7, title_fontsize=8, frameon=False
     )
     bar = sub_plot.sort_values("net_revenue_pkr_m")
     e.barh(bar.subcategory, bar.net_revenue_pkr_m, color="#0072B2")
@@ -79,7 +89,7 @@ def main():
         for spine in ax.spines.values():
             spine.set_visible(False)
     fig.suptitle("E-commerce review: weekly traffic rhythm and catalogue composition", fontsize=16)
-    fig.text(.01, .01, f"Source: synthetic Week 4 data; explicit ISO/DD-MM parse; device labels normalized ({raw_device_variants} raw variants); duplicate timestamps={duplicate_count}; duplicate SKUs removed={duplicate_sku_count}; negative session rows removed={negative_sessions}; negative catalogue rows excluded from area={negative_count} ({negative_value:,.1f} PKR m); {other_note}; 7-day mean; final month {final_month} has {final_month_days} observed days and is partial.", fontsize=8)
+    fig.text(.01, .01, f"Source: synthetic Week 4 data; explicit ISO/DD-MM parse; device labels normalized ({raw_device_variants} raw variants); duplicate timestamps={duplicate_count}; duplicate SKUs removed={duplicate_sku_count}; negative session rows removed={negative_sessions}; incomplete calendar days excluded from smoothed traffic={incomplete_days} ({no_valid_days} with no valid hours); negative catalogue rows excluded from area={negative_count} ({negative_value:,.1f} PKR m); positive-only net revenue; {other_note}; final month {final_month} has {final_month_days} observed days and is partial.", fontsize=8)
     fig.tight_layout(rect=[0, .035, 1, .96])
     fig.savefig(ROOT / "partD_figure.png", dpi=300, bbox_inches="tight")
     plt.close(fig)

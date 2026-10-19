@@ -22,6 +22,7 @@ def make_stimuli():
     ax.barh(ordered.subcategory, ordered.share_pct)
     ax.set_xlabel("Share (%)")
     ax.set_title("Rank the bars from largest to smallest")
+    ax.invert_yaxis()
     fig.savefig(STIMULI / "bar_ranking.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
     return d

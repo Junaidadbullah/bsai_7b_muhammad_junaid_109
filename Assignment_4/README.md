@@ -20,10 +20,13 @@ legality, hierarchy visualizations, and the e-commerce review figure.
 Run scripts from this folder:
 
 ```text
+python -m pip install -r requirements.txt
 python partA_charts.py
 python partB_windows.py
 python partC_shares.py
 python partD_figure.py
+python partE_justification.py
+python evaluate_week4.py
 ```
 
 The supplied datasets are synthetic teaching data. The Part C result is

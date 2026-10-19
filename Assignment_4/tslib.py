@@ -126,7 +126,8 @@ def window_report(s: pd.Series, windows=(7, 28, 91), center: bool = True
             "raw_sd": round(raw_sd, 4),
             "smoothed_sd": round(sd, 4),
             "variation_removed_pct": round((1 - sd / raw_sd) * 100, 1),
-            "periods_lost_each_end": wnd // 2 if center else wnd - 1,
+            "hypothetical_periods_lost_each_end": wnd // 2 if center else wnd - 1,
+            "actual_nan_outputs": int(r.isna().sum()),
         })
     return pd.DataFrame(rows)
 

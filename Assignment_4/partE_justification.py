@@ -40,12 +40,19 @@ reindexed to a complete daily calendar so absent days remain NaN and break
 the line. The final month (September 2025) contains only 11 observed days,
 so it is retained but labelled as partial rather than treated as a complete
 month. Device labels were normalized from six raw spellings to canonical
-classes.
+classes. There are 235 calendar days without 24 valid hours, including 13
+with no valid hour; those incomplete days are excluded from the smoothed
+complete-day line rather than being silently treated as zero. The rolling
+window therefore cannot bridge an absent day.
+For the required regular-period decomposition and lag calculation only,
+internal missing daily values are time-interpolated and the count is printed
+by Part B; the raw series and its gaps remain the primary evidence.
 The 7-day window was fixed before plotting because it removes the weekly
 cycle; the raw series remains visible and the title names the window.
 
 Catalogue rules
-The 290 negative session rows were treated as invalid sentinels and set to
+The 287 distinct negative-session hours remaining after timestamp
+deduplication were treated as invalid sentinels and set to
 missing before daily aggregation. The catalogue contains one duplicate SKU,
 which is removed before grouping
 so the same item is not counted twice. The seven negative net-revenue rows

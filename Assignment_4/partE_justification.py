@@ -48,7 +48,12 @@ For the required regular-period decomposition and lag calculation only,
 internal missing daily values are time-interpolated and the count is printed
 by Part B; the raw series and its gaps remain the primary evidence.
 The 7-day window was fixed before plotting because it removes the weekly
-cycle; the raw series remains visible and the title names the window.
+cycle without over-smoothing the trajectory: its standard deviation removes
+31.8% of raw variation, compared with 34.9% for 28 days and 39.1% for
+91 days. The 7-day report has a hypothetical centred-window edge cost of
+three periods, versus 14 and 45; these are not observed losses, and the
+actual NaN-output count is reported separately. The raw series remains
+visible and the title names the window.
 
 Catalogue rules
 The 287 distinct negative-session hours remaining after timestamp
@@ -68,10 +73,19 @@ a meaningful whole.
 Symmetry and limitations
 The cleaning rules were selected from data validity, not from whether they
 made the trend or hierarchy look stronger. Missing hours and the partial
-tail are disclosed; no interpolation is presented as observation. The
+tail are disclosed; 235 incomplete calendar days (including 13 with no
+valid hours) are excluded from the displayed complete-day smoothing, so the
+line describes fully observed days rather than pretending missing coverage
+is zero traffic. No interpolation is presented as observation. The
 treemap communicates mass and containment, while the bar chart communicates
-precise comparison. A single live reader is used only for Part C's
-descriptive pie-versus-bar ranking and cannot support population claims.
+precise comparison. A single live reader is used only for Part C's descriptive pie-versus-bar
+ranking and cannot support population claims. The pie was always shown
+before the bar, so practice/order effects cannot be ruled out; this is
+reported as a limitation rather than hidden. Window sensitivity also
+remains visible: across 12 month starts and five windows, 34 slopes were
+rising and 26 falling. The 7-day choice is therefore a declared analytical
+decision, not a cherry-picked window; alternate windows are retained for
+review and no result is selected only because it improves the narrative.
 """
         fig.text(.06, .91, text, fontsize=9.2, va="top", linespacing=1.28, wrap=True)
         pdf.savefig(fig, bbox_inches="tight")

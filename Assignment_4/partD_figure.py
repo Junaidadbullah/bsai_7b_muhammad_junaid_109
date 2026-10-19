@@ -17,7 +17,6 @@ def main():
         )
     )
     raw_device_variants = int(raw.device.nunique())
-    raw_device_variants = int(raw.device.nunique())
     raw["device"] = raw.device.str.strip().str.lower()
     raw["sessions"] = raw.sessions.where(raw.sessions.ge(0))
     before = len(raw)
@@ -54,7 +53,14 @@ def main():
     a, b, c, e = axes.flat
     a.plot(complete_daily.index, complete_daily, color="#b8b8b8", lw=.7, label="Complete-day raw sum")
     a.plot(complete_daily.rolling(7, min_periods=7).mean(), color="#0072B2", lw=2, label="7-day mean of complete days")
-    a.set(title="Weekly rhythm smoothed with a 7-day mean", xlabel="Date", ylabel="Sessions per complete day (sum)")
+    a.set(title="Weekly rhythm: complete days only, 7-day mean", xlabel="Date", ylabel="Sessions per complete day (sum)")
+    a.text(
+        0.01, 0.02,
+        f"Coverage: {incomplete_days} incomplete days excluded "
+        f"({no_valid_days} with no valid hours); gaps are not zero-filled",
+        transform=a.transAxes, fontsize=8, va="bottom",
+        bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "0.75"},
+    )
     a.legend()
     heat = d.assign(day=d.index.day_name(), hour=d.index.hour).pivot_table(index="day", columns="hour", values="sessions", aggfunc="mean")
     heat = heat.reindex(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
@@ -68,14 +74,16 @@ def main():
         "Computing": "#D55E00",
         "Audio & Imaging": "#009E73",
         "Lifestyle": "#CC79A7",
+        "Other": "#999999",
     }
-    colors = [parent_colors[parent_lookup.get(x, "Other")] for x in sub_plot.subcategory]
+    colors = [parent_colors.get(parent_lookup.get(x, "Other"), parent_colors["Other"]) for x in sub_plot.subcategory]
     treemap(c, sub_plot.net_revenue_pkr_m, labels=list(sub_plot.subcategory), values=list(sub_plot.net_revenue_pkr_m), colors=colors)
     c.set_title("Treemap shows where catalogue revenue mass sits")
     c.legend(
         handles=[
             plt.Rectangle((0, 0), 1, 1, color=colour, label=parent)
             for parent, colour in parent_colors.items()
+            if parent != "Other" or "Other" in set(parent_lookup.reindex(sub_plot.subcategory).fillna("Other"))
         ],
         title="Parent category", loc="lower left", bbox_to_anchor=(0, -0.02),
         fontsize=7, title_fontsize=8, frameon=False
@@ -89,8 +97,16 @@ def main():
         for spine in ax.spines.values():
             spine.set_visible(False)
     fig.suptitle("E-commerce review: weekly traffic rhythm and catalogue composition", fontsize=16)
-    fig.text(.01, .01, f"Source: synthetic Week 4 data; explicit ISO/DD-MM parse; device labels normalized ({raw_device_variants} raw variants); duplicate timestamps={duplicate_count}; duplicate SKUs removed={duplicate_sku_count}; negative session rows removed={negative_sessions}; incomplete calendar days excluded from smoothed traffic={incomplete_days} ({no_valid_days} with no valid hours); negative catalogue rows excluded from area={negative_count} ({negative_value:,.1f} PKR m); positive-only net revenue; {other_note}; final month {final_month} has {final_month_days} observed days and is partial.", fontsize=8)
-    fig.tight_layout(rect=[0, .035, 1, .96])
+    fig.text(
+        .01, .012,
+        f"Source: synthetic Week 4 data | explicit ISO/DD-MM parse | "
+        f"{duplicate_count} duplicate timestamps and {duplicate_sku_count} duplicate SKU removed | "
+        f"{negative_sessions} invalid session rows excluded | positive-only net revenue; "
+        f"{negative_count} negative catalogue rows ({negative_value:,.1f} PKR m) disclosed | "
+        f"{other_note} | final month {final_month}: {final_month_days} observed days (partial)",
+        fontsize=7.5, wrap=True,
+    )
+    fig.tight_layout(rect=[0, .045, 1, .96])
     fig.savefig(ROOT / "partD_figure.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 

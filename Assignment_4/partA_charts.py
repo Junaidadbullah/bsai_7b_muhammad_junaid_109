@@ -41,7 +41,7 @@ def main():
     fig.autofmt_xdate()
     save(fig, "A01_honest.png")
     diagnoses.append(diagnose(1, "Orders have a repeating annual cycle.",
-        "The 24 rows are too few.",         "The month strings are lexicographically sorted, so YYYY-M is not ordered by calendar month when months are not zero-padded; the wrong series has 24 points and drops of 958 and 978 at the false boundaries.",
+        "The apparent cycle is real because the file contains 24 monthly observations.", "The month strings are lexicographically sorted, so YYYY-M is not ordered by calendar month when months are not zero-padded; the wrong series has 24 points and drops of 958 and 978 at the false boundaries.",
         "Parse month as datetime and sort chronologically."))
 
     d = pd.read_csv(DATA / "case02_shop_closed.csv")
@@ -75,7 +75,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.plot(honest.index, honest)
     ax.set(title="Mean concurrent users remain comparable across days", ylabel="Concurrent users (daily mean)")
-    ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=1))
+    ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     fig.autofmt_xdate()
     save(fig, "A03_honest.png")
@@ -132,7 +132,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.bar(full.index, full.values, width=20)
     ax.set(title="Complete months show October is partial", ylabel="Orders (complete monthly sum)")
-    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     save(fig, "A06_honest.png")
     diagnoses.append(diagnose(6, "Orders collapsed in October.",
@@ -144,13 +144,13 @@ def main():
     cols = ["product_a", "product_b", "product_c", "product_d"]
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.stackplot(d.month, [d[c] for c in cols], labels=cols)
-    ax.set(title="Product D appears erratic in a stacked area", ylabel="Units")
+    ax.set(title="Product D appears erratic in a stacked area", ylabel="Revenue (PKR millions)")
     ax.legend(ncol=4)
     save(fig, "A07_wrong.png")
     fig, ax = plt.subplots(figsize=(7, 3))
     for c in cols:
         ax.plot(d.month, d[c], label=c)
-    ax.set(title="Individual product series reveal the source of variation", ylabel="Units")
+    ax.set(title="Individual product series reveal the source of variation", ylabel="Revenue (PKR millions)")
     ax.legend(ncol=4)
     save(fig, "A07_honest.png")
     diagnoses.append(diagnose(7, "Product D has become erratic.",
@@ -193,12 +193,27 @@ def main():
         for item in diagnoses:
             fig = plt.figure(figsize=(8.27, 11.69))
             fig.text(0.07, 0.94, f"Case {item['case']}", fontsize=18, weight="bold")
-            y = 0.87
+            wrong_path = FIGURES / f"A{item['case']:02d}_wrong.png"
+            honest_path = FIGURES / f"A{item['case']:02d}_honest.png"
+            for position, path, title in (
+                ([0.07, 0.53, 0.41, 0.29], wrong_path, "Original / misleading chart"),
+                ([0.52, 0.53, 0.41, 0.29], honest_path, "Honest redesign"),
+            ):
+                image_ax = fig.add_axes(position)
+                image_ax.imshow(plt.imread(path))
+                image_ax.set_title(title, fontsize=10, pad=4)
+                image_ax.axis("off")
+            y = 0.47
             for label in ("conclusion", "decoy", "mechanism", "redesign"):
                 fig.text(0.07, y, label.title(), fontsize=12, weight="bold")
-                fig.text(0.07, y - 0.035, item[label], fontsize=10, wrap=True, va="top")
-                y -= 0.16
-            fig.text(0.07, 0.08, "Evidence and redesign are shown in the corresponding A##_wrong.png and A##_honest.png files.", fontsize=9)
+                fig.text(0.07, y - 0.027, item[label], fontsize=8.8, wrap=True, va="top")
+                y -= 0.105
+            fig.text(
+                0.07, 0.055,
+                "The embedded figures are also exported separately in "
+                "figures/A##_wrong.png and figures/A##_honest.png.",
+                fontsize=8,
+            )
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
     print("Part A complete:", len(diagnoses), "cases")

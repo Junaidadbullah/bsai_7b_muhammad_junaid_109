@@ -31,4 +31,8 @@ python evaluate_week4.py
 
 The supplied datasets are synthetic teaching data. The Part C result is
 recorded from one live reader and is interpreted descriptively, not as
-population evidence.
+population evidence. The pie was presented before the bar, so practice and
+order effects are acknowledged; no population-level timing claim is made.
+
+For LMS submission, package this folder as `W4_109.zip` after removing
+`__pycache__` directories and `.pyc` files.

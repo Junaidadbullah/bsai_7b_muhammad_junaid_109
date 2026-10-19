@@ -28,8 +28,9 @@ def main():
     print("INDEX AUDIT", audit_index(hourly, "h"))
     print("WINDOW REPORT")
     print(window_report(daily_raw, (7, 28, 91)).to_string(index=False))
-    print("ACTUAL WINDOW OUTPUT LOSSES: missing calendar days remain NaN; the report separates actual NaN outputs from the hypothetical half-window edge cost.")
-    print("WINDOW DECISION: use 7 days because it removes the weekly cycle; 28 and 91 days remove longer structure and lose more edge periods.")
+    print("INPUT COVERAGE:", int(daily_raw.isna().sum()), "calendar days are missing before smoothing.")
+    print("ACTUAL WINDOW OUTPUT LOSSES: actual_nan_outputs is 0 here because min_periods permits partial windows; it must not be read as complete coverage. The edge-period column is a hypothetical centred-window cost, not an observed data loss.")
+    print("WINDOW DECISION: use 7 days because it removes the weekly cycle; 28 and 91 days remove more hypothetical centred-window edge periods and smooth longer structure.")
     spike = daily_raw.loc["2024-11-29"]
     print("BLACK FRIDAY RAW:", spike)
     centred = daily_raw.rolling(14, center=True, min_periods=7).mean()

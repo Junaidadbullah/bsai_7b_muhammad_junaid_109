@@ -1,0 +1,6 @@
+reader,map_a_top3,map_b_top3,overlap_count
+R1,"D04, D15, D13","D08, D05, D15",1
+R2,"D04, D15, D13","D08, D13, D15",2
+R3,"D04, D15, D13","D08, D05, D15",1
+R4,"D04, D15, D13","D05, D13, D15",2
+R5,"D04, D15, D13","D08, D15, D13",2

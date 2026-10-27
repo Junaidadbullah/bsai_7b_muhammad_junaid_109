@@ -1,0 +1,10 @@
+Part C — recorded reader-choice study (five supplied response sets)
+Number of reported selections: 30. Mean set overlap: 1.60/3.
+Data top 3, raw count: ['D04', 'D15', 'D07']. Data top 3, normalized rate: ['D08', 'D13', 'D05']. Shared top-three codes: 0.
+r(count,population)=0.9348.
+Map A is primarily a map of total incident numbers (related to population).
+Map B maps reported incident rates per 100,000 residents, not total calls.
+The new reported study used the exact police-allocation question and collected reasons for both maps.
+Ten reasons for the new round are preserved verbatim in partC_reader_reasons.csv.
+Five distinct readers were confirmed by the submitter; independent identity and collection timing are not externally authenticated.
+Study is descriptive, not evidence of actual crime risk or where police should be deployed.

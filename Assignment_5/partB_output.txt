@@ -1,0 +1,25 @@
+B1 | MARK AREA AND DIAMETER
+Area range: 24–900 pt²; area ratio 37.500:1; diameter ratio sqrt(900/24) = 6.1237:1.
+24 pt² keeps minimum bubbles visible; 900 pt² caps large bubbles so neighbours remain visible.
+Scatter s=area in pt²; the encoding does not supply the radius directly. Actual population legend: min/median/max in millions.
+
+B2 | OVERPLOTTING, 9000 POINTS
+Cluster at (3.1, 3.0), n=800: opaque=visible (but density saturated), alpha=visible, hexbin=visible, KDE=visible (smoothed).
+Publish hexbin: gridsize=45; transparent dots use alpha=0.10 and s=9 pt². (+) marks known target for audit, not a new observation.
+
+B3 | SCALING AND TWO-AXIS PCA
+minmax GDP axis min=0.0000; median=0.0174; p90=0.0856; max=1.0000; below 0.1=58
+zscore GDP axis min=-0.3616; median=-0.2250; p90=0.3115; max=7.5010; below 0.1=50
+rank   GDP axis min=0.0167; median=0.5083; p90=0.9017; max=1.0000; below 0.1=5
+PCA on standardized numeric columns: PC1=67.5050%; PC2=16.1628%; retained=83.6678%; missing=16.3322%.
+
+B4 | PROJECTION / NORTHERN LAND SHARE
+Four northernmost (latitude of polygon vertices): D21, D22, D19, D24
+Northern four share spherical = 10.5088%; raw degrees = 11.0825%.
+Largest individual share distortion: D04; spherical=9.3246%; raw degrees=8.9761%; error=-0.3485 percentage points.
+Raw degree² is not a land-area unit; use spherical/equal-area computations for valid shares.
+
+B5 | POISSON FUNNEL / SMALL-AREA STABILITY
+Pooled rate=8.7191 / 100,000; outside 95% Poisson funnel=1/40: ['U32'].
+Minimum integer population for non-overlapping 95% Poisson rate intervals at 9 versus 18 per 100k: 248,784.
+This is the specified normal-approximation Poisson funnel rule, not a universal significance threshold.

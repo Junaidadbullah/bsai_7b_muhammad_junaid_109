@@ -1,0 +1,38 @@
+PASS  All mandatory named scripts and exports exist :: []
+PASS  Part A diagnosis exactly 9 pages
+PASS  Part E PDF exactly 1 page
+PASS  Exactly nine Part A case-pair images
+PASS  partA_case7.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case2.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case5.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case1.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case6.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case8.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case9.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case3.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partA_case4.png 300 dpi and sufficient pixels :: 3600x2160 @ 300.0 dpi
+PASS  partC_mapA.png 300 dpi and sufficient pixels :: 3667x2532 @ 300.0 dpi
+PASS  partC_mapB.png 300 dpi and sufficient pixels :: 3667x2532 @ 300.0 dpi
+PASS  partD_bubble.png 300 dpi and sufficient pixels :: 3222x1913 @ 300.0 dpi
+PASS  partD_pcp.png 300 dpi and sufficient pixels :: 3687x1789 @ 300.0 dpi
+PASS  partD_choropleth.png 300 dpi and sufficient pixels :: 4182x2240 @ 300.0 dpi
+PASS  partB_overplotting.png 300 dpi and sufficient pixels :: 3570x2660 @ 300.0 dpi
+PASS  partB_funnel.png 300 dpi and sufficient pixels :: 2970x1765 @ 300.0 dpi
+PASS  24 unique matching district joins
+PASS  Health count sum matches brief
+PASS  Health population total matches brief
+PASS  D3 top three rate
+PASS  D3 pooled rate within brief tolerance
+PASS  D2 greedy axis order
+PASS  D2 health/access coefficient
+PASS  Part C count/pop r matches
+PASS  Part C 20 unique counties matched
+PASS  Part C four unused polygons documented
+PASS  30 unmodified human-reading choices
+PASS  Exactly 5 paired readers
+PASS  Mean overlap is 1.6
+PASS  E describes rank scaling, no outdated z-score claim
+PASS  E describes the raw-count counterfactual
+PASS  B output documents PCA and funnel
+
+All local automatic checks passed; individual reader reasons and independent identity cannot be verified by code.

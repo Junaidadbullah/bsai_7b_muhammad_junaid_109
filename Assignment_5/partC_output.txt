@@ -4,7 +4,7 @@ Data top 3, raw count: ['D04', 'D15', 'D07']. Data top 3, normalized rate: ['D08
 r(count,population)=0.9348.
 Map A is primarily a map of total incident numbers (related to population).
 Map B maps reported incident rates per 100,000 residents, not total calls.
-The new reported study used the exact police-allocation question and collected reasons for both maps.
-Ten reasons for the new round are preserved verbatim in partC_reader_reasons.csv.
-Five distinct readers were confirmed by the submitter; independent identity and collection timing are not externally authenticated.
+Limitations: original readers were asked which counties looked highest, NOT the exact police allocation question.
+No independent reasons or reader identifiers beyond R1–R5 were collected; no reasons have been invented.
+Responses are user-supplied and cannot independently authenticate distinct readers.
 Study is descriptive, not evidence of actual crime risk or where police should be deployed.

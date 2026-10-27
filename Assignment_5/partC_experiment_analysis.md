@@ -1,30 +1,46 @@
-# Part C — New official-question reader experiment
+# Part C — Two-map reader activity: recorded observations and audit
 
-**Question shown to readers on each map:** “Which three counties would you send extra police to, and why?”
+**Student:** Muhammad Junaid | Roll 109 | BSAI 7B | CDB601220
 
-Five different real readers were reported by the submitter. Each was shown Map A (total reported crimes) before Map B (reported crimes per 100,000 residents); three choices and a reason were supplied for each map. The reported new-round responses were received together in chat. The exact response wording is preserved in `partC_reader_reasons.csv`. Participant identity and whether responses were recorded contemporaneously cannot be independently verified from the chat.
+**Source data:** `data/county_crime.csv` and `data/districts.geojson` are fictional, course-generated teaching files. They are not observed crime records from a real place. The map units are coded D01–D20 and deliberately share geometry from the 24-district teaching boundary file.
 
-## Results
+## Data collection and experimental limitations
 
-| Reader | Map A choices | Map B choices | Common choices | Overlap |
-|---|---|---|---|---:|
-| R1 | D04, D15, D13 | D08, D05, D15 | D15 | 1 |
-| R2 | D04, D15, D13 | D08, D13, D15 | D13, D15 | 2 |
-| R3 | D04, D15, D13 | D08, D05, D15 | D15 | 1 |
-| R4 | D04, D15, D13 | D05, D13, D15 | D13, D15 | 2 |
-| R5 | D04, D15, D13 | D08, D15, D13 | D13, D15 | 2 |
+Five response sets were supplied sequentially in this conversation for Map A followed by Map B. These selections are recorded in the order supplied, without correction to match the data. The raw, 30-row observation log is `data/partC_reader_responses.csv`. The required one-row-per-reader format is `partC_reader_results.csv`, derived by `partC_analysis.py`.
 
-Mean overlap = (1+2+1+2+2)/5 = **1.60 of 3**. All five readers changed at least one county after viewing the population-normalized map. Four of five included D08 on Map B; all five retained D15. The reasons commonly cite raw incident burden for Map A and per-resident rates for Map B. These are reader explanations, not independent evidence of the optimal police allocation.
+**Protocol difference:** The question actually posed was “Which three counties appear to have the highest crime counts/rates?” The assignment's intended question was “Which three counties would you send extra police to, and why?” No participant reasons were recorded. The actual prompts therefore assess perceived high-looking counties, **not police deployment recommendations**. Participant identity/independence is not independently verifiable from the chat records. No quotations, reasons or confidence ratings have been invented.
 
-## Maps and calculations
+## Unmodified responses
 
-- Both maps use `data/county_crime.csv` joined by county code to `data/districts.geojson`.
-- 20 of 20 county records join. Four additional teaching polygons D21–D24 are intentionally not mapped.
-- Map A: total reported crime incidents; Map B: crimes per 100,000 residents = crimes/population × 100,000.
-- Same geography, equal-area projection, five Jenks classes and sequential blue colour scheme on both maps.
-- Exact dataset top three by raw count: D04, D15, D07. By normalized rate: D08, D13, D05. Colour bins do not uniquely rank counties within a class; observed choices must not be altered to match numeric ranks.
-- Count and population are strongly correlated (Pearson r ≈ 0.9348). The different maps answer different questions: workload versus per-resident reported incident rate.
+| Reader | Map A: total reported crimes | Map B: rate per 100,000 | Set overlap |
+|---|---|---|---:|
+| R1 | D04, D15, D13 | D08, D05, D15 | 1 |
+| R2 | D04, D15, D13 | D08, D13, D15 | 2 |
+| R3 | D04, D15, D13 | D08, D05, D15 | 1 |
+| R4 | D04, D15, D13 | D05, D13, D15 | 2 |
+| R5 | D04, D15, D13 | D08, D15, D13 | 2 |
 
-## Provenance and ethics
+Mean overlap = (1 + 2 + 1 + 2 + 2) / 5 = **1.60 counties out of three**. Every reported reader changed at least one choice. A reader's answers are not edited in either map after the other one appears.
 
-The dataset and map boundaries are synthetic course teaching materials; they are not real crime statistics. The new official-question responses are stored in `data/partC_reader_responses.csv` (30 rows) and `partC_reader_reasons.csv` (10 reasons). Only the newly collected official-question experiment is included in this submission. The submitted responses are not modified to match calculated ranks. The study is descriptive with five readers and cannot establish causal risk or a real policing policy. The participant recruitment and independent conduct are user-reported, not independently verified.
+## Source values and rank comparison
+
+The dataset yields by **count**: D04 Dunmere (5,971), D15 Pellbrook (5,680), D07 Grimsby (3,038). By **rate per 100,000 residents**: D08 Hollowfield (1,800.00), D13 Netherby (1,782.94), D05 Elmsworth (1,745.45). The computed top three sets have zero overlap. Correlation between total crimes and population is **+0.9348** (Pearson r).
+
+All five readers selected D13 (3,031 counts) instead of D07 (3,038 counts) for Map A's third choice; these differ by just **7 crimes** and are in the same five-class shade. Five readers selected D15 on the rate map even though its exact rate is outside the top-three. The colour classes encode **intervals, not an exact sort order**, so disagreement with a rank table is unsurprising. Do not adjust observed selections after seeing calculated results.
+
+**Map A** shows where more incidents were reported in absolute numbers, which here correlates strongly with population. **Map B** shows reported incidents **relative to resident population**, not raw workload. Neither, alone, establishes the best location for extra police or measures causal risk.
+
+## Map recipe and reproducibility
+
+- Boundary file: `districts.geojson`, the 2026 course-provided synthetic fictional federation.
+- Joins: 20/20 crime data rows matched their district polygons by `code`; unmatched county records: **0**.
+- Four **unused polygons** D21–D24 are excluded in both maps; they are not failed county data joins.
+- Projection: same Lambert cylindrical equal-area on both maps.
+- Scheme: five **Jenks natural breaks**, same one-direction sequential blue ramp, both legends print each interval, with the denominator stated in Map B.
+- The outputs and 30-choice audit can be recreated by `python partC_maps.py` and `python partC_analysis.py`.
+
+## Evidence quality and marks
+
+The maps, data matching, preserved response sets and overlap calculation are complete. However, the missing independent participant reasons and the changed question are material differences from the official Part C protocol. The teacher must determine the mark for the study component, and a perfect 9/9 is **not asserted**. The appropriate next step, if allowed, is to run the prescribed question with five independently identifiable readers and collect reasons prospectively, not to backfill invented responses.
+
+Official assignment: https://github.com/UsmarHaider/data-visualization/blob/main/week5/assignments/TASKS.md

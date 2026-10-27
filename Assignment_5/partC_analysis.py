@@ -1,4 +1,4 @@
-"""Validate new official-prompt responses and reconstruct the five-row course submission CSV.
+"""Validate reported responses and reconstruct the five-row course submission CSV.
 
 This script DOES NOT generate, improve, guess or simulate any participant answer.
 """
@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 ROOT=Path(__file__).resolve().parent
 
-# New official-prompt observations; original earlier experiment archived separately.
+# Historical chat-provided observations; original CSV in data is the source of truth.
 def main():
     raw=pd.read_csv(ROOT/'data'/'partC_reader_responses.csv',dtype={'reader_id':str,'map_id':str,'county_code':str})
     assert len(raw)==30, f'Expected 30 selected counties; found {len(raw)}'
@@ -17,7 +17,7 @@ def main():
     assert raw[['reader_id','map_id','county_code']].drop_duplicates().shape[0]==30
     data=pd.read_csv(ROOT/'data'/'county_crime.csv')
     assert set(raw.county_code).issubset(set(data.code))
-    assert (raw.response_source=='user_reported_new_official_prompt').all()
+    assert (raw.response_source=='user_reported_in_chat').all()
     expected={
       'R1':(['D04','D15','D13'],['D08','D05','D15']),
       'R2':(['D04','D15','D13'],['D08','D13','D15']),
@@ -41,9 +41,9 @@ def main():
             f'r(count,population)={crime.crimes_reported.corr(crime.population):.4f}.\n'
             f'Map A is primarily a map of total incident numbers (related to population).\n'
             f'Map B maps reported incident rates per 100,000 residents, not total calls.\n'
-            f'The new reported study used the exact police-allocation question and collected reasons for both maps.\n'
-            f'Ten reasons for the new round are preserved verbatim in partC_reader_reasons.csv.\n'
-            f'Five distinct readers were confirmed by the submitter; independent identity and collection timing are not externally authenticated.\n'
+            f'Limitations: original readers were asked which counties looked highest, NOT the exact police allocation question.\n'
+            f'No independent reasons or reader identifiers beyond R1–R5 were collected; no reasons have been invented.\n'
+            f'Responses are user-supplied and cannot independently authenticate distinct readers.\n'
             f'Study is descriptive, not evidence of actual crime risk or where police should be deployed.\n')
     (ROOT/'partC_output.txt').write_text(report,encoding='utf-8')
     print(out.to_string(index=False));print(report)

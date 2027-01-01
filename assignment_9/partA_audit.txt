@@ -1,0 +1,44 @@
+WEEK 9 TASK A — design-matrix audit (clinic_costs.csv, n=1400)
+
+Matrix 1 (9 numeric + intercept + region drop_first)
+  shape 1400 x 13   rank 13   deficiency 0
+  cond(X)   = 2.51797e+06
+  cond(X'X) = 6.34015e+12   digits of float64 consumed: 12.8 of ~16
+  constant columns: ['intercept']   NaN columns: none
+  my safe_to_invert (cond(X'X) < 1e12): False
+  reglib.condition_report agrees on rank: 13
+
+Matrix 2 (same, ALL FOUR region dummies + intercept)
+  shape 1400 x 14   rank 13   deficiency 1
+  cond(X)   = 2.13932e+21
+  cond(X'X) = 4.57669e+42   digits of float64 consumed: 42.7 of ~16
+  constant columns: ['intercept']   NaN columns: none
+  my safe_to_invert (cond(X'X) < 1e12): False
+  reglib.condition_report agrees on rank: 13
+
+Matrix 3 (intercept + 3 cost components)
+  shape 1400 x 4   rank 4   deficiency 0
+  cond(X)   = 76847.5
+  cond(X'X) = 5.90553e+09   digits of float64 consumed: 9.8 of ~16
+  constant columns: ['intercept']   NaN columns: none
+  my safe_to_invert (cond(X'X) < 1e12): True
+  reglib.condition_report agrees on rank: 4
+
+A2 · dependent set in Matrix 2 (SVD null space, reglib.dependent_sets):
+  ['+1.000*intercept -1.000*region=East -1.000*region=North -1.000*region=South -1.000*region=West  =  0']
+  i.e.  intercept - region=East - region=North - region=South - region=West = 0
+  The four dummies sum to the intercept column exactly, so X loses a rank.
+  (edalib.twin_columns cannot see this: each dummy correlates only ~-0.33
+   pairwise. A pairwise check cannot see a four-way dependency; the SVD can.)
+
+  np.linalg.inv(X'X) on Matrix 2: NO exception. Returned beta with max|beta| = 2.261e+04, own-fit R^2 = -38.1756.
+  Nothing stopped it because inv() only asks whether LAPACK's LU
+  factorisation completes; a (numerically) singular Gram matrix still
+  factorises in floating point. Silence here is not a certificate.
+
+A3 · Matrix 3: R^2 of annual_cost on the 3 components = 1.0000000000
+  components sum to target on every row: True (max abs diff 0)
+
+sd(income_household_pkr) = 248,695.00
+sd(bmi)                  = 4.6900
+ratio widest/narrowest   = 53,027x

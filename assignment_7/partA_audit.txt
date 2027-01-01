@@ -1,0 +1,164 @@
+================================================================================
+WEEK 7 TASK A AUDIT — raw files in data/ (unmodified)
+seed: none required (no randomness in Task A); screens/scripts state theirs
+================================================================================
+
+-- district_transit.csv (district register) --
+rows as filed: 25
+codes as filed that match a GeoJSON feature: 22 of 24
+non-matching codes as filed: [['d13', 'Mehrabad'], ['D 20', 'Tarmak'], ['D00', 'Qilabad Capital Territory']]
+codes needing case/space repair: ['d13', 'D 20']
+extra register row (no GeoJSON district): [['D00', 'Qilabad Capital Territory', 2890000]]
+boardings_annual per resident < 1 (impossible for a working network): ['D05', 'D15', 'D23']
+  D05: boardings_annual x1,000 -> 14,551,000 (20.4 per resident; x100 would still leave it below every other district's minimum)
+  D15: boardings_annual x1,000 -> 14,668,000 (18.7 per resident; x100 would still leave it below every other district's minimum)
+  D23: boardings_annual x1,000 -> 20,302,000 (11.9 per resident; x100 would still leave it below every other district's minimum)
+fare_concession_pct filed as a fraction (< 1): ['D02', 'D10', 'D18', 'D22'] (every other district reads 20.9-42.6)
+road_km == -1 (operator code; a negative length cannot be measured): ['D06', 'D16']
+wrote clean/district_transit_clean.csv
+  [PASS] district rows in / out                                         got (25, 24)  expected (25, 24)
+  [PASS] GeoJSON matched as filed (of 24)                               got 22  expected 22
+  [PASS] GeoJSON matched after repair (of 24)                           got 24  expected 24
+  [PASS] population across the 24                                       got 5.7857e+07  expected 5.7857e+07
+  [PASS] households across the 24                                       got 8.90851e+06  expected 8.90851e+06
+  [PASS] population if the extra row is kept                            got 6.0747e+07  expected 6.0747e+07
+  [PASS] boardings_annual after repair (all 24)                         got 8.73564e+08  expected 8.73564e+08
+  [PASS] boardings per 1,000 residents, min                             got 4,683  expected 4,683
+  [PASS] boardings per 1,000 residents, max                             got 30,655  expected 30,655
+  [PASS] boardings per 1,000 residents, pooled                          got 15,099  expected 15,099
+  [PASS] fare_concession_pct, min after repair                          got 20.9  expected 20.9
+  [PASS] fare_concession_pct, max after repair                          got 42.6  expected 42.6
+  [PASS] fare_concession rows repaired                                  got 4  expected 4
+  [PASS] road_km usable (of 24)                                         got 22  expected 22
+
+-- routes.csv (route table) --
+rows: 36; distinct mode labels as filed: 6 {'Bus': 22, 'Metro': 4, 'Ferry': 4, 'BRT': 3, 'brt': 2, 'Bus Rapid Transit': 1}
+distinct modes after repair: 4 {'Bus': 22, 'BRT': 6, 'Metro': 4, 'Ferry': 4}
+punctuality_pct == 999 (code; a share cannot exceed 100%): ['R003', 'R025', 'R033']
+cost_recovery_pct == 0 (code, not a measurement): ['R022', 'R033']
+wrote clean/routes_clean.csv
+boardings_annual summed over routes (each counted once): 873,564,820
+register total after repair: 873,564,130 (routes agree within 690 boardings)
+same figure attributed to EVERY district served: 2,704,739,571 = 3.096x the network total
+routes serving >1 district: 28 of 36; mean districts per route 2.56, max 4
+  [PASS] mode labels as filed                                           got 6  expected 6
+  [PASS] mode labels after repair                                       got 4  expected 4
+  [PASS] routes per mode after repair (Bus)                             got 22  expected 22
+  [PASS] punctuality usable (of 36)                                     got 33  expected 33
+  [PASS] punctuality min (usable)                                       got 62.9  expected 62.9
+  [PASS] punctuality max (usable)                                       got 98.8  expected 98.8
+  [PASS] cost_recovery_pct code rows                                    got 2  expected 2
+  [PASS] boardings_annual summed over routes                            got 8.73565e+08  expected 8.73565e+08
+  [PASS] routes vs register difference (boardings)                      got 690  expected 690
+  [PASS] attributed boardings (every district served)                   got 2.70474e+09  expected 2.70474e+09
+  [PASS] overlap factor (attributed / true)                             got 3.096  expected 3.096
+  [PASS] routes serving more than one district                          got 28  expected 28
+  [PASS] mean districts per route                                       got 2.56  expected 2.56
+  [PASS] max districts per route                                        got 4  expected 4
+
+-- ridership_daily.csv (daily mode returns; boardings, never journeys) --
+rows as filed: 2159; ISO dates 1774, slash dates 385
+  a month-first parse would FAIL on 230 slash rows (day > 12) and accept 155 (137 of them onto a genuinely different day; 18 have day == month)
+exact re-submissions on the PARSED date + values: 30 surplus rows; modes/months: {('Bus', '2026-05'): 60}
+rows where trips_on_time > trips_operated (cannot happen): 7
+      date  mode  trips_scheduled  trips_operated  trips_on_time
+2026-04-21   BRT             2190            2106           2115
+2026-09-20   BRT             1531            1503           1520
+2026-05-16   BRT             1896            1843           1861
+2025-06-14 Metro             1228            1214           1224
+2026-04-12 Ferry              199             199            202
+2025-08-26 Metro             1605            1566           1587
+2026-01-23 Ferry              292             291            295
+span 2025-04-01 -> 2026-09-30 = 548 days x 4 modes = 2192 slots; unfiled: {'BRT': 4, 'Bus': 19, 'Ferry': 22, 'Metro': 18} (total 63)
+longest single gap: Metro 2026-02-09 00:00:00 -> 2026-02-22 00:00:00 (14 unfiled days inside 15-day filing interval)
+slots filed from 2026-09-22 onward: 18 of 36 ({'BRT': 9, 'Metro': 9}); Bus and Ferry last filed 2026-09-21 / 2026-09-21
+wrote clean/ridership_daily_clean.csv
+boardings, 12 months to 2026-08-31 (clean): 845,531,940; register annual total: 873,564,130 (returns cover 96.8%)
+Bus May 2026 boardings with re-submissions: 37,191,758; clean: 18,595,879 (ratio 2.00x)
+  [PASS] daily rows as filed                                            got 2,159  expected 2,159
+  [PASS] dates not in the main (ISO) format                             got 385  expected 385
+  [PASS] slash rows a month-first parse fails on                        got 230  expected 230
+  [PASS] slash rows a month-first parse accepts                         got 155  expected 155
+  [PASS] exact re-submissions (surplus)                                 got 30  expected 30
+  [PASS] rows after de-duplication                                      got 2,129  expected 2,129
+  [PASS] rows describing something impossible (on_time > operated)      got 7  expected 7
+  [PASS] reporting span x modes (slots)                                 got 2,192  expected 2,192
+  [PASS] slots nobody filed                                             got 63  expected 63
+  [PASS] unfiled: Ferry                                                 got 22  expected 22
+  [PASS] unfiled: Bus                                                   got 19  expected 19
+  [PASS] unfiled: Metro                                                 got 18  expected 18
+  [PASS] unfiled: BRT                                                   got 4  expected 4
+  [PASS] slots filed from 2026-09-22 (of 36)                            got 18  expected 18
+  [PASS] boardings 12m to 2026-08-31 (clean)                            got 8.45532e+08  expected 8.45532e+08
+  [PASS] same figure with re-submissions left in                        got 8.64128e+08  expected 8.64128e+08
+  [PASS] Bus May 2026 with/without duplicates (x)                       got 2  expected 2
+  [PASS] returns coverage of register annual (%)                        got 96.8  expected 96.8
+
+-- fare_revenue.csv (published fare table; journeys, never boardings) --
+rows as filed: 288 = 216 parts + 72 'All tickets' summary rows
+parts vs published summary: largest |difference| trips 0, revenue 0 PKR (exact in every month and mode)
+summing EVERY row gives [2.] x the journeys (and revenue) in every month/mode
+drilldown_check(fare file): total rows detected = 72, sum of every row = 200.0% of the parts sum, children reconcile to the published parent: True
+wrote clean/fare_revenue_clean.csv
+  [PASS] fare rows as filed                                             got 288  expected 288
+  [PASS] fare part rows                                                 got 216  expected 216
+  [PASS] every-row sum / published total (trips x)                      got 2  expected 2
+  [PASS] parts vs summary, max |trips difference|                       got 0  expected 0
+  [PASS] journeys over 18 months (parts)                                got 9.34051e+08  expected 9.34051e+08
+  [PASS] revenue over 18 months, PKR (parts)                            got 3.667e+10  expected 3.667e+10
+  [PASS] mean fare per journey, PKR                                     got 39.3  expected 39.3
+  [PASS] boardings / journeys, whole file (x)                           got 1.305  expected 1.305
+  (boardings 1,218,877,121 over the whole daily file vs journeys 934,051,014 over the whole fare file: 1.305 boardings per journey, because passengers change vehicles. The two units are never added or drawn on one axis anywhere in this submission.)
+
+-- punctuality reversal, complete quarters 2025 Q2 -> 2026 Q2 --
+       rate_before  rate_after  delta  share_before  share_after  share_delta
+mode                                                                         
+BRT          88.09       87.24  -0.85         15.09        18.35         3.26
+Bus          74.24       73.14  -1.10         71.64        57.61       -14.03
+Ferry        80.97       79.78  -1.19          2.37         2.23        -0.14
+Metro        96.11       94.80  -1.31         10.90        21.81        10.91
+network 78.87% -> 80.60% (+1.73 pts); within -1.10, mix +2.82; reversal = True
+  [PASS] network on-time 2025 Q2 (%)                                    got 78.87  expected 78.87
+  [PASS] network on-time 2026 Q2 (%)                                    got 80.6  expected 80.6
+  [PASS] network change (pts)                                           got 1.73  expected 1.73
+  [PASS] within-group component (pts)                                   got -1.1  expected -1.1
+  [PASS] mix component (pts)                                            got 2.82  expected 2.82
+  [PASS] every mode fell while network rose (reversal)                  got 1  expected 1
+  [PASS] Metro on-time change (pts)                                     got -1.31  expected -1.31
+  [PASS] BRT on-time change (pts)                                       got -0.85  expected -0.85
+  [PASS] Bus on-time change (pts)                                       got -1.1  expected -1.1
+  [PASS] Ferry on-time change (pts)                                     got -1.19  expected -1.19
+r(boardings, population) = +0.945; r(boardings per 1,000 residents, population) = +0.249
+top 3 by count ['D17', 'D09', 'D13']; top 3 by rate ['D12', 'D21', 'D09']; both lists: ['D09']
+  [PASS] r(boardings, population)                                       got 0.945  expected 0.945
+  [PASS] r(rate per 1,000, population)                                  got 0.249  expected 0.249
+  [PASS] top-3 districts by boardings count                             got ['D17', 'D09', 'D13']  expected ['D17', 'D09', 'D13']
+  [PASS] top-3 districts by boardings per 1,000 residents               got ['D12', 'D21', 'D09']  expected ['D12', 'D21', 'D09']
+  [PASS] districts on both lists                                        got 1  expected 1
+journeys Apr 2025 48,156,070 -> Aug 2026 53,998,064 (+12.1%); revenue +26.9%
+  [PASS] journeys growth Apr25->Aug26 (%)                               got 12.1  expected 12.1
+  [PASS] revenue growth Apr25->Aug26 (%)                                got 26.9  expected 26.9
+  [PASS] Metro journeys growth (%)                                      got 99.5  expected 99.5
+  [PASS] Bus journeys growth (%)                                        got -39.1  expected -39.1
+  [PASS] Metro share of journeys Aug 2026 (%)                           got 49.4  expected 49.4
+  [PASS] Metro share of revenue Aug 2026 (%)                            got 58.8  expected 58.8
+
+-- Task D channel plan --
+  {'panel': 'reversal bars', 'x': 'mode or network', 'y': 'on-time %', 'hue': 'mode'}
+  {'panel': 'decomposition', 'x': 'component', 'y': 'percentage points'}
+  {'panel': 'map', 'lightness': 'boardings_per_1000_residents'}
+  {'panel': 'fare per journey', 'x': 'mode', 'y': 'PKR per journey', 'hue': 'mode'}
+  {'panel': 'monthly boardings trend', 'x': 'month', 'y': 'boardings', 'hue': 'mode', 'shape': 'mode'}
+channel_conflicts: conflicts={} ok=True (redundant={'mode': ['x', 'hue', 'shape']}; positional reported, not flagged: {'x': ['mode or network', 'component', 'mode', 'month'], 'y': ['on-time %', 'percentage points', 'PKR per journey', 'boardings']})
+cvd_report on the actual mode palette (deutan simulation):
+  #0072B2 -> #3B67B1
+  #D55E00 -> #9E8C00
+  #009E73 -> #8A8676
+  #CC79A7 -> #9498A5
+worst pair under deutan simulation: (3, 4, '#009E73', '#CC79A7', 7.546637952916605) (Delta-E 7.55; >= 6 is legal with direct labels/axis names, which every mode panel carries)
+  [PASS] channel plan has no conflicts                                  got 1  expected 1
+  [PASS] worst simulated pair Delta-E >= 6 (with redundant labels)      got 1  expected 1
+
+================================================================================
+CHECKPOINTS: 77/77 PASS
+================================================================================

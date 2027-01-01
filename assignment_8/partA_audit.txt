@@ -1,0 +1,131 @@
+================================================================================
+WEEK 8 TASK A AUDIT — raw files in data/ (unmodified)
+seed: none required (no randomness in Task A)
+================================================================================
+
+-- screening_panel.csv as filed --
+rows/cols: (9300, 48); distinct patient_id: 9000
+read_csv returns 14 text columns and 34 numeric
+  text columns: ['patient_id', 'district_code', 'district_name', 'visit_date', 'sex', 'age_band', 'urban_rural', 'batch_id', 'smoking', 'diet_quality', 'insurance', 'assay_counts_raw', 'panel_version', 'cohort']
+duplicate_report: {'rows': 9300, 'exact_duplicate_rows': 240, 'distinct_keys': 9000, 'rows_with_repeated_key': 600, 'surplus_rows': 300, 'keys_whose_rows_conflict': 60, 'conflict_columns': {'visit_date': 60, 'glucose_mgdl': 60, 'glucose_mmol': 60, 'sbp_mmhg': 58}}
+byte-identical duplicate rows (all columns): 240
+distinct spellings sex: 8
+distinct spellings smoking: 12
+distinct spellings diet_quality: 6
+distinct spellings district_code: 26
+distinct spellings district_name: 62
+insurance as filed: NaN under read_csv = 338; literal 'N/A' = 338; empty = 0
+
+code_scan (operator codes, never averaged):
+       column  code  rows   pct  share_of_column
+    age_years   999    42 0.452             0.45
+    hba1c_pct    -1   265 2.849             3.83
+    vitd_ngml  9999   100 1.075             1.08
+ferritin_ngml    -9    74 0.796             0.80
+blanks: {'hba1c_pct': 2381, 'activity_score': 444, 'insurance': 338, 'bmi': 218, 'albumin_gdl': 154}
+hba1c_pct unusable (blank or -1 code): 2646
+rows dbp_mmhg >= sbp_mmhg: 62
+rows bmi outside 12-70: 44
+rows with usable age (18-120): 9243; age_band disagrees: 159
+visit_date ISO 8767; slash 533; month-first would fail on 339; silently accept as different day on 194
+assay_counts_raw sample as filed: ['25,817', '23,777', '27,091'] (thousands separators — the one text column that should be numeric)
+negative lab values: vitd 16, hdl 1, ldl 12
+max |ldl_calc - (chol - hdl - trig/5)| = 0.14 (rounding)
+r(glucose_mgdl, glucose_mmol) = 0.999999
+constant columns on panel: panel_version distinct = 1; consent_flag value counts = {1: 9294, 0: 6}
+
+-- lab_batches.csv and district_health.csv as filed --
+lab rows 39, distinct batch_id 38; machine labels 6: ['Alinity-ci', 'Architect-ci4100', 'COBAS-C501', 'Cobas-c501', 'Cobas-c702', 'cobas c501']
+last panel visit 2026-09-23; lab rows calibrated after it: ['B005'] (['2027-03-18'])
+panel rows whose batch_id is not in lab_batches: 135; distinct unknown ids: ['B900', 'B901', 'B902', 'B903', 'B904', 'B905', 'B906']
+panel district_code matching register as filed: 8600 of 9300
+district register rows 25; codes not in GeoJSON as filed: ['d13', 'D 20', 'D00']
+population 24 districts = 57,857,000; with the extra row = 60,747,000
+  [PASS] panel shape (rows, cols)                                         got (9300, 48)  expected (9300, 48)
+  [PASS] distinct patient_id                                              got 9,000  expected 9,000
+  [PASS] byte-identical duplicate rows                                    got 240  expected 240
+  [PASS] rows carrying a repeated patient_id                              got 600  expected 600
+  [PASS] surplus rows from repeated keys                                  got 300  expected 300
+  [PASS] keys whose rows disagree                                         got 60  expected 60
+  [PASS] text columns from read_csv                                       got 14  expected 14
+  [PASS] sex spellings                                                    got 8  expected 8
+  [PASS] smoking spellings                                                got 12  expected 12
+  [PASS] diet_quality spellings                                           got 6  expected 6
+  [PASS] district_code spellings                                          got 26  expected 26
+  [PASS] district_name spellings                                          got 62  expected 62
+  [PASS] insurance NaN under read_csv                                     got 338  expected 338
+  [PASS] insurance literal N/A                                            got 338  expected 338
+  [PASS] insurance empty cells                                            got 0  expected 0
+  [PASS] blanks hba1c_pct                                                 got 2,381  expected 2,381
+  [PASS] blanks activity_score                                            got 444  expected 444
+  [PASS] blanks bmi                                                       got 218  expected 218
+  [PASS] blanks albumin_gdl                                               got 154  expected 154
+  [PASS] hba1c_pct == -1                                                  got 265  expected 265
+  [PASS] vitd_ngml == 9999                                                got 100  expected 100
+  [PASS] ferritin_ngml == -9                                              got 74  expected 74
+  [PASS] age_years == 999                                                 got 42  expected 42
+  [PASS] age_years == 0                                                   got 15  expected 15
+  [PASS] sbp_mmhg == 0                                                    got 12  expected 12
+  [PASS] hba1c unusable total (blank or coded)                            got 2,646  expected 2,646
+  [PASS] rows dbp >= sbp                                                  got 62  expected 62
+  [PASS] rows bmi outside 12-70                                           got 44  expected 44
+  [PASS] usable-age rows                                                  got 9,243  expected 9,243
+  [PASS] age_band disagreements                                           got 159  expected 159
+  [PASS] visit_date ISO                                                   got 8,767  expected 8,767
+  [PASS] visit_date slash                                                 got 533  expected 533
+  [PASS] slash rows month-first fails                                     got 339  expected 339
+  [PASS] slash rows month-first silently moves                            got 194  expected 194
+  [PASS] panel rows with unknown batch_id                                 got 135  expected 135
+  [PASS] distinct unknown batch ids                                       got 7  expected 7
+  [PASS] district join as filed (of 9300)                                 got 8,600  expected 8,600
+  [PASS] lab rows                                                         got 39  expected 39
+  [PASS] lab distinct batch_id                                            got 38  expected 38
+  [PASS] lab calibrations after last visit                                got 1  expected 1
+  [PASS] machine labels as filed                                          got 6  expected 6
+  [PASS] district register rows                                           got 25  expected 25
+  [PASS] population over 24 districts                                     got 5.7857e+07  expected 5.7857e+07
+  [PASS] population if extra row kept                                     got 6.0747e+07  expected 6.0747e+07
+  [PASS] panel_version distinct values                                    got 1  expected 1
+  [PASS] consent_flag minority rows                                       got 6  expected 6
+  [PASS] max |ldl - Friedewald| (rounding)                                got 0.14  expected 0.14
+  [PASS] r(glucose_mgdl, glucose_mmol)                                    got 0.999999  expected 0.999999
+
+-- repairs (rules in partA_decisions.md) --
+
+twin_columns(clean, 31 numeric): pairs |r|>=0.95: [('glucose_mgdl', 'glucose_mmol', 0.999999), ('chol_total_mgdl', 'ldl_calc_mgdl', 0.965193)]
+pairs |r|>=0.80: [('glucose_mgdl', 'glucose_mmol', 0.999999), ('chol_total_mgdl', 'ldl_calc_mgdl', 0.965193), ('sbp_mmhg', 'dbp_mmhg', 0.923156), ('glucose_mmol', 'hba1c_pct', 0.908547), ('glucose_mgdl', 'hba1c_pct', 0.908538)]
+dependent columns (exact linear combos): [('glucose_mgdl', 0.00117377), ('glucose_mmol', 0.00117372), ('chol_total_mgdl', 0.00123135), ('hdl_mgdl', 0.00431627), ('trig_mgdl', 0.00396966), ('ldl_calc_mgdl', 0.00119829)]
+near-constant columns (scale-free):       column  distinct      cv  top_value_share  near_constant
+consent_flag         2 0.02583           0.9993           True
+
+missingness_report (clean):
+        column  missing  missing_pct depends_most_on      d            mechanism
+     hba1c_pct     2555        28.39    glucose_mgdl -0.884             not MCAR
+activity_score      430         4.78         crp_mgl  0.122 consistent with MCAR
+     insurance      320         3.56     platelets_k  0.159 consistent with MCAR
+           bmi      253         2.81        hdl_mgdl  0.238             not MCAR
+   albumin_gdl      150         1.67 creatinine_mgdl -0.221             not MCAR
+  [PASS] twin pairs |r| > 0.95 (31 numeric, clean)                        got 2  expected 2
+  [PASS] twin pairs |r| > 0.80 (31 numeric, clean)                        got 5  expected 5
+  [PASS] exact-linear-combination columns                                 got 6  expected 6
+  [PASS] clean rows                                                       got 9,000  expected 9,000
+  [PASS] clean sex F                                                      got 4,604  expected 4,604
+  [PASS] clean sex M                                                      got 4,396  expected 4,396
+  [PASS] clean smoking never                                              got 5,221  expected 5,221
+  [PASS] clean smoking current                                            got 2,062  expected 2,062
+  [PASS] clean smoking former                                             got 1,717  expected 1,717
+  [PASS] clean prevalence                                                 got 0.259  expected 0.259
+  [PASS] as-filed prevalence                                              got 0.258387  expected 0.2584
+  [PASS] clean distinct district_code                                     got 24  expected 24
+  [PASS] clean distinct district_name                                     got 24  expected 24
+  [PASS] clean district join to repaired register                         got 9,000  expected 9,000
+  [PASS] register codes in GeoJSON after repair                           got 24  expected 24
+  [PASS] pilot rows after clean                                           got 200  expected 200
+wrote clean/screening_panel_clean.csv (9,000 x 48, un-imputed: blanks and coded values are missing, rules above)
+wrote clean/lab_batches_clean.csv (37 rows)
+wrote clean/district_health_clean.csv (24 rows)
+clean panel rows whose batch_id has no clean register row: 362 (B900-B906 never registered + B005 excluded above) — counted, retained
+
+================================================================================
+CHECKPOINTS: 64/64 PASS
+================================================================================

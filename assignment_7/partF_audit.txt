@@ -1,0 +1,36 @@
+==============================================================================
+TASK F1 AUDIT — partF_gapminder.csv (Gapminder, real data)
+source: course reference repo week1/assignments/data/gapminder.csv,
+cloned 2027-01-01 from github.com/UsmarHaider/data-visualization
+==============================================================================
+shape: (1704, 6); columns: ['country', 'year', 'pop', 'continent', 'lifeExp', 'gdpPercap']
+country          str
+year           int64
+pop          float64
+continent        str
+lifeExp      float64
+gdpPercap    float64
+missing per column:
+country      0
+year         0
+pop          0
+continent    0
+lifeExp      0
+gdpPercap    0
+duplicate (country, year) keys: 0
+countries: 142; years: [1952, 1957, 1962, 1967, 1972, 1977, 1982, 1987, 1992, 1997, 2002, 2007]
+rows per country: min 12, max 12 (a complete 142 x 12 rectangle: True)
+countries whose continent changes over time: 0
+file already sorted by (country, year): True
+ranges:
+              pop  lifeExp      gdpPercap
+min  6.001100e+04   23.599     241.165876
+max  1.318683e+09   82.603  113523.132900
+
+ANOMALY (named defect): Kuwait GDP per capita 1952 = 108,382 — 7.4x the next-highest country that year (14,734) and 2.3x Kuwait's own 2007 value (47,307). A 1952 value seven times Switzerland's is not credible as measured GDP; it reads as a back-cast oil-era figure pasted to the series start.
+
+Rwanda lifeExp: 1987 44.0 -> 1992 23.6 (-20.4 pts in 5 years) -> 1997 36.1. Largest 5-year drop in the file.
+
+wrote partF_clean/gapminder_clean.csv (1,704 rows, flag column added)
+population-weighted life expectancy 1952: 48.9 years (median country: 45.1)
+population-weighted life expectancy 2007: 68.9 years (median country: 71.9)

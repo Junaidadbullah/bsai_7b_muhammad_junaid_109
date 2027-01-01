@@ -1,0 +1,109 @@
+==============================================================================
+WEEK 6 TASK A AUDIT — raw files in data/ (unmodified)
+==============================================================================
+
+-- district_grid.csv (district register) --
+rows as filed: 25   columns: ['code', 'district', 'zone', 'population', 'households', 'area_km2', 'lon', 'lat', 'income_pc_usd', 'electrification_pct', 'solar_kw_installed', 'outages', 'outage_minutes']
+duplicate `code` values: ['D11']
+dtypes as read_csv sees them:
+code                       str
+district                   str
+zone                       str
+population               int64
+households               int64
+area_km2               float64
+lon                    float64
+lat                    float64
+income_pc_usd            int64
+electrification_pct        str
+solar_kw_installed       int64
+outages                  int64
+outage_minutes           int64
+electrification_pct values carrying a '%' sign: 2 (['D04', 'D18'])
+electrification_pct blank as filed: 3 (['D06', 'D14', 'D23'])
+outage_minutes == -1 (operator not-available code): 2 (['D09', 'D20'])
+persons per household, other 23 districts: 5.70 - 7.36
+persons per household outside that range:
+code  population  households  persons_per_household
+ D21     1081000         182             5939.56044
+  D21: households x1000 = 182,000 -> 5.94 persons/household (the only power-of-ten repair inside 5.70-7.36)
+GeoJSON features: 24; name for D11 in GeoJSON: 'Kotla'
+  duplicate register row: D11 'Kotla' solar=719625 outages=31283 outage_minutes=6422838
+  duplicate register row: D11 'Kotla City' solar=719637 outages=31280 outage_minutes=6422428
+
+cleaned register: 24 rows, one per code: 24 distinct codes
+  [PASS] rows in cleaned district register                          got 24  expected 24
+  [PASS] population across the 24                                   got 5.786e+07  expected 5.786e+07
+  [PASS] households across the 24                                   got 8.909e+06  expected 8.909e+06
+  [PASS] persons/household min                                      got 5.7  expected 5.7
+  [PASS] persons/household max                                      got 7.36  expected 7.36
+  [PASS] electrification_pct min                                    got 66.6  expected 66.6
+  [PASS] electrification_pct max                                    got 90.3  expected 90.3
+  [PASS] electrification genuinely missing                          got 3  expected 3
+  [PASS] districts with usable outage_minutes                       got 22  expected 22
+  [PASS] mean interruption duration, min (min)                      got 77  expected 77
+  [PASS] mean interruption duration, max (min)                      got 214  expected 214
+  [PASS] interruptions, all districts                               got 3.889e+05  expected 3.889e+05
+  [PASS] GeoJSON features joined to districts (matched)             got 24  expected 24
+  [PASS] GeoJSON features unmatched                                 got 0  expected 0
+wrote clean/district_grid_clean.csv
+
+-- grid_daily.csv (daily zone returns) --
+rows as filed: 3061
+date spellings: ISO yyyy-mm-dd = 2887, dd/mm/yyyy = 174, other = 0
+  of the slash rows, a month-first parse would FAIL on 103 (day > 12) and silently accept 71 as a different day
+rows filed in zone/date order: False (the file is shuffled; no analysis below trusts file order)
+duplicate (zone, date) keys: 30 rows in 15 surplus pairs; 12 exact re-submissions, 3 conflicting
+peak_load_mw == -1 (operator not-available code): 46
+zone-days where the meter reading goes DOWN: 1
+      date zone  cumulative_mwh
+2026-02-17   P4          1180.0
+the reset is a meter replacement (the series continues upward from the new reading the next day); the reset day's energy is unknowable from the readings and is left missing, never invented
+reporting span 2025-04-01 -> 2026-09-11 = 529 days x 6 zones = 3174 slots
+zone-days never reported: 128  by zone: {'P1': 12, 'P2': 21, 'P3': 15, 'P4': 24, 'P5': 36, 'P6': 20}
+wrote clean/grid_daily_clean.csv
+  [PASS] zone-days kept in the daily file                           got 3,046  expected 3,046
+  [PASS] reporting span in days                                     got 529  expected 529
+  [PASS] slots (529 x 6)                                            got 3,174  expected 3,174
+  [PASS] zone-days never reported                                   got 128  expected 128
+  [PASS] unusable peak_load_mw readings                             got 46  expected 46
+  [PASS] zone-days where the meter reading goes down                got 1  expected 1
+wrote clean/monthly_energy_by_zone.csv (2026-09 is partial: 11 of 30 days)
+P1 June 2026 energy, endpoint method (Jun 30 reading - May 31 reading): 1,199,206.7 MWh
+P1 June 2026 energy, sum of daily changes: 1,199,206.7 MWh (the two methods agree because the changes telescope)
+P1 June 2026 if the meter column is summed (the mistake): 574,845,315 MWh = 479.4x the endpoint value
+  [FAIL] P1 June 2026 energy delivered (MWh)                        got 1.199e+06  expected 1.2e+06
+  NOTE: the brief publishes 1,200,239 MWh; the committed readings give 1,199,206.7 MWh by BOTH the endpoint difference and the sum of daily changes (difference -1,032.3 MWh, 0.09%). The two independent recomputations agree with each other, so the published anchor appears to be a brief error; the audited value is reported unchanged rather than forced to match.
+  [PASS] P1 June 2026 sum-of-readings / endpoint ratio              got 479  expected 479
+
+-- generation_mix.csv (published generation mix) --
+rows as filed: 162 = 144 parts (18 months x 8 categories) + 18 published totals
+parts summed vs published total: largest |difference| = 2 MWh in any month (rounding)
+summing EVERY row gives 2.0x - 2.0x the published total in every month
+wrote clean/generation_mix_clean.csv
+  [PASS] generation part rows in clean file                         got 144  expected 144
+  [PASS] largest |parts - published total| (MWh)                    got 2  expected 2
+  [PASS] every-row sum / published total ratio (x)                  got 2  expected 2
+generation 2025-04 -> 2026-09: 11,049,225 -> 10,493,651 MWh (-5.0%)
+solar: 457,579 -> 833,383 MWh (+82.1%), share 4.1% -> 7.9%
+  [PASS] generation change, first->last month (%)                   got -5  expected -5
+  [PASS] solar change in MWh (%)                                    got 82.1  expected 82.1
+  [PASS] solar share, first month (%)                               got 4.1  expected 4.1
+  [PASS] solar share, last month (%)                                got 7.9  expected 7.9
+r(interruptions, households) = +0.991; r(rate per 1,000 households, households) = +0.175
+top 3 by count: ['D17', 'D13', 'D24']; top 3 by rate: ['D12', 'D11', 'D13']; on both lists: ['D13']
+national pooled rate: 43.7 interruptions per 1,000 households
+5 most populous districts: 12.6% of land, 59.9% of people
+  [PASS] r(interruptions, households)                               got 0.991  expected 0.991
+  [PASS] r(rate/1,000 hh, households)                               got 0.175  expected 0.175
+  [PASS] top-3 by interruption count                                got ['D17', 'D13', 'D24']  expected ['D17', 'D13', 'D24']
+  [PASS] top-3 by rate per 1,000 households                         got ['D12', 'D11', 'D13']  expected ['D12', 'D11', 'D13']
+  [PASS] districts on both top-3 lists                              got 1  expected 1
+  [PASS] national pooled rate per 1,000 households                  got 43.7  expected 43.7
+  [PASS] 5 largest districts: share of land (%)                     got 12.6  expected 12.6
+  [PASS] 5 largest districts: share of people (%)                   got 59.9  expected 59.9
+
+==============================================================================
+CHECKPOINTS: 36/37 PASS (1 documented discrepancy: see P1 June 2026 note)
+  not passed: P1 June 2026 energy delivered (MWh) — got 1.199e+06  expected 1.2e+06
+==============================================================================

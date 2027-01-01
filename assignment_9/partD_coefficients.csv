@@ -1,0 +1,10 @@
+column,beta,odds_ratio,plain_english
+intercept,-10.861764328513893,,baseline log-odds when every covariate is 0 (not an odds ratio to quote)
+age_years,0.036499458933026634,1.03717374283714,"each additional year of age multiplies the odds of diagnosis by ~1.037 (about +3.7% in odds, not probability)"
+bmi,0.06967684688194607,1.072161652885183,each +1 kg/m² of BMI multiplies the odds by ~1.072
+glucose_mgdl,0.031865971983634056,1.0323791283054238,each +1 mg/dL of fasting glucose multiplies the odds by ~1.032
+sbp_mmhg,0.014166430126311672,1.0142672495186351,each +1 mmHg systolic multiplies the odds by ~1.014
+family_history,0.7699957895196597,2.159757160150708,"a first-degree relative diagnosed multiplies the odds by ~2.16, other covariates held fixed"
+smoker,0.4518729417036898,1.5712522952544035,"current smokers' odds are ~1.57× non-smokers', other covariates held fixed"
+activity_hrs_week,-0.17335389123195172,0.8408399962832707,each extra hour/week of activity multiplies the odds by ~0.841 (about 16% lower odds)
+sex=M,0.2380054947328311,1.2687161640621183,"males' odds are ~1.27× females', other covariates held fixed"
